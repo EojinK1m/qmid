@@ -10,28 +10,57 @@ cargo install --git https://github.com/YOUR_ORG/qmid
 
 ## Usage
 
+```
+Usage: qmid [OPTIONS] [INPUT]
+
+Arguments:
+  [INPUT]  Datetime or ObjectId to convert
+
+Options:
+  -r, --random   Generate random suffix instead of zeros
+  -h, --help     Print help
+  -V, --version  Print version
+```
+
+### Generate ObjectId from datetime
+
 ```bash
-# Generate ObjectId with current time + random suffix
+# No args: current time + random suffix
 qmid
 
-# Generate ObjectId from datetime
-qmid 20251201                    # Date only (compact)
-qmid 20251201T143000             # Date + time (compact)
-qmid 2025-12-01                  # ISO date
-qmid 2025-12-01T14:30:00         # ISO datetime
-qmid 2025-12-01T14:30:00Z        # ISO datetime with Z
+# Date only
+qmid 20251201
+qmid 2025-12-01
 
-# Generate ObjectId with random suffix
+# Date + time (various formats)
+qmid 2025120114            # hour only
+qmid 202512011430          # hour + minute
+qmid 20251201143000        # full
+qmid 20251201T14           # with T separator
+qmid 20251201T1430
+qmid 20251201T143000
+qmid 2025-12-01T14:30:00   # ISO format
+qmid 2025-12-01T14:30:00Z  # with Z suffix
+
+# With random suffix (-r flag can be anywhere)
 qmid -r 20251201
-qmid -r 2025-12-01T14:30:00
+qmid 20251201 -r
+qmid 20251201 --random
+```
 
-# Decode ObjectId to ISO timestamp
+### Decode ObjectId to timestamp
+
+```bash
 qmid 692cda800000000000000000
+# Output: 2025-12-01T00:00:00Z
 ```
 
 ## Examples
 
 ```bash
+$ qmid
+695cb1234a1b2c3d4e5f6789
+
 $ qmid 20251201
 692cda800000000000000000
 
