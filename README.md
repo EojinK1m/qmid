@@ -11,6 +11,9 @@ cargo install --git https://github.com/YOUR_ORG/qmid
 ## Usage
 
 ```bash
+# Generate ObjectId with current time + random suffix
+qmid
+
 # Generate ObjectId from datetime
 qmid 20251201                    # Date only (compact)
 qmid 20251201T143000             # Date + time (compact)

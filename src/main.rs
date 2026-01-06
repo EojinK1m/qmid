@@ -6,8 +6,9 @@ fn main() {
     let args: Vec<String> = env::args().collect();
 
     if args.len() < 2 {
-        print_usage();
-        std::process::exit(1);
+        // No args: generate ObjectId with current time + random suffix
+        generate_now();
+        return;
     }
 
     let mut random_suffix = false;
@@ -35,8 +36,17 @@ fn main() {
     }
 }
 
+fn generate_now() {
+    let timestamp = Utc::now().timestamp() as u32;
+    let mut rng = rand::thread_rng();
+    let random_bytes: [u8; 8] = rng.gen();
+    let suffix: String = random_bytes.iter().map(|b| format!("{:02x}", b)).collect();
+    println!("{:08x}{}", timestamp, suffix);
+}
+
 fn print_usage() {
     eprintln!("Usage:");
+    eprintln!("  qmid                   Generate ObjectId with current time + random");
     eprintln!("  qmid <datetime>        Generate ObjectId from datetime");
     eprintln!("  qmid -r <datetime>     Generate ObjectId with random suffix");
     eprintln!("  qmid <ObjectId>        Decode ObjectId to ISO timestamp");
