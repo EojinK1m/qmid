@@ -65,28 +65,37 @@ fn print_usage() {
 }
 
 fn parse_datetime(input: &str) -> Option<NaiveDateTime> {
-    // Try various formats in order of specificity
-    let formats = [
-        // Compact formats
-        "%Y%m%dT%H%M%S",      // 20251201T143000
-        "%Y%m%dT%H%M",        // 20251201T1430
-        "%Y%m%d",             // 20251201
-        // ISO formats
-        "%Y-%m-%dT%H:%M:%S",  // 2025-12-01T14:30:00
-        "%Y-%m-%dT%H:%M",     // 2025-12-01T14:30
-        "%Y-%m-%d",           // 2025-12-01
-    ];
-
     // Remove trailing 'Z' if present (treat as UTC)
     let input = input.trim_end_matches('Z');
 
-    for fmt in formats {
+    // Try full datetime formats first
+    let datetime_formats = [
+        "%Y%m%dT%H%M%S",      // 20251201T143000
+        "%Y-%m-%dT%H:%M:%S",  // 2025-12-01T14:30:00
+    ];
+    for fmt in datetime_formats {
         if let Ok(dt) = NaiveDateTime::parse_from_str(input, fmt) {
             return Some(dt);
         }
     }
 
-    // Try date-only formats and add midnight time
+    // Handle partial time formats by splitting on 'T'
+    if let Some(t_pos) = input.find('T') {
+        let date_part = &input[..t_pos];
+        let time_part = &input[t_pos + 1..];
+
+        // Parse date
+        let date = NaiveDate::parse_from_str(date_part, "%Y%m%d")
+            .or_else(|_| NaiveDate::parse_from_str(date_part, "%Y-%m-%d"))
+            .ok()?;
+
+        // Parse partial time (HH, HHMM, HH:MM)
+        let time = parse_partial_time(time_part)?;
+
+        return Some(NaiveDateTime::new(date, time));
+    }
+
+    // Date-only formats
     let date_formats = ["%Y%m%d", "%Y-%m-%d"];
     for fmt in date_formats {
         if let Ok(d) = NaiveDate::parse_from_str(input, fmt) {
@@ -98,6 +107,33 @@ fn parse_datetime(input: &str) -> Option<NaiveDateTime> {
     }
 
     None
+}
+
+fn parse_partial_time(time_str: &str) -> Option<NaiveTime> {
+    // Remove colons for uniform handling
+    let clean: String = time_str.chars().filter(|c| *c != ':').collect();
+
+    match clean.len() {
+        2 => {
+            // HH
+            let h: u32 = clean.parse().ok()?;
+            NaiveTime::from_hms_opt(h, 0, 0)
+        }
+        4 => {
+            // HHMM
+            let h: u32 = clean[0..2].parse().ok()?;
+            let m: u32 = clean[2..4].parse().ok()?;
+            NaiveTime::from_hms_opt(h, m, 0)
+        }
+        6 => {
+            // HHMMSS
+            let h: u32 = clean[0..2].parse().ok()?;
+            let m: u32 = clean[2..4].parse().ok()?;
+            let s: u32 = clean[4..6].parse().ok()?;
+            NaiveTime::from_hms_opt(h, m, s)
+        }
+        _ => None,
+    }
 }
 
 fn encode_to_object_id(input: &str, random_suffix: bool) {
