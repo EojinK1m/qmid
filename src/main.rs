@@ -13,6 +13,11 @@ fn main() {
     let mut random_suffix = false;
     let mut input = &args[1];
 
+    if args[1] == "-h" || args[1] == "--help" {
+        print_usage();
+        std::process::exit(0);
+    }
+
     if args[1] == "-r" {
         if args.len() < 3 {
             print_usage();
