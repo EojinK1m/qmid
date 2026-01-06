@@ -106,6 +106,13 @@ fn parse_datetime(input: &str) -> Option<NaiveDateTime> {
         }
     }
 
+    // Concatenated format without T (YYYYMMDDHH, YYYYMMDDHHmm, YYYYMMDDHHmmss)
+    if input.len() >= 10 && input.chars().all(|c| c.is_ascii_digit()) {
+        let date = NaiveDate::parse_from_str(&input[..8], "%Y%m%d").ok()?;
+        let time = parse_partial_time(&input[8..])?;
+        return Some(NaiveDateTime::new(date, time));
+    }
+
     None
 }
 
