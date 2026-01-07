@@ -1,11 +1,11 @@
 # qmid
 
-A simple CLI tool to generate MongoDB ObjectIds from datetime and vice versa.
+**Q**uick **M**ongoDB **Id** - A simple CLI tool to generate MongoDB ObjectIds from datetime and vice versa.
 
 ## Installation
 
 ```bash
-cargo install --git https://github.com/YOUR_ORG/qmid
+cargo install --git https://github.com/EojinK1m/qmid
 ```
 
 ## Usage
